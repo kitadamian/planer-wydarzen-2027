@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Planer Wydarzeń 2027 – Polska i świat</title>
+<meta name="description" content="Kalendarz najważniejszych wydarzeń politycznych, gospodarczych, technologicznych, sportowych, filmowych i kulturalnych w Polsce i na świecie. Ulubione, filtrowanie, eksport do kalendarza (.ics)." />
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --text: #1c2333; --muted: #5b6478;
+    --border: #e3e7f0; --accent: #2456d6; --accent-soft: #e8eefc;
+    --star: #f5a623; --shadow: 0 2px 10px rgba(28,35,51,.07);
+    --polityka:#7c3aed; --gospodarka:#0e7c66; --technologia:#2456d6;
+    --sport:#d97706; --kultura:#c026d3; --film:#dc2626;
+  }
+  html[data-theme="dark"] {
+    --bg: #10141f; --card: #1a2032; --text: #e8ecf6; --muted: #9aa4bd;
+    --border: #2b3349; --accent: #7ea2ff; --accent-soft: #22304f;
+    --shadow: 0 2px 12px rgba(0,0,0,.45);
+    --polityka:#a78bfa; --gospodarka:#34d399; --technologia:#7ea2ff;
+    --sport:#fbbf24; --kultura:#e879f9; --film:#f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55; -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px 48px; }
+  header.site {
+    position: sticky; top: 0; z-index: 20; background: var(--card);
+    border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .head-in { max-width: 1060px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .logo { font-weight: 800; font-size: 1.05rem; letter-spacing: .2px; }
+  .logo .y { color: var(--accent); }
+  .spacer { flex: 1; }
+  button, .btn {
+    font: inherit; cursor: pointer; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); border-radius: 10px; padding: 8px 14px;
+  }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  html[data-theme="dark"] .btn-accent { color: #10141f; }
+  .btn-accent:hover { filter: brightness(1.08); border-color: var(--accent); }
+  .icon-btn { padding: 8px 10px; font-size: 1.05rem; }
+  h1 { font-size: 1.55rem; margin: 28px 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .search { flex: 1 1 240px; min-width: 200px; }
+  input[type="search"] {
+    width: 100%; font: inherit; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .chip {
+    border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px;
+    font-size: .88rem; background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  html[data-theme="dark"] .chip[aria-pressed="true"] { color: #10141f; }
+  .chip.polenie[aria-pressed="true"] { background: var(--film); border-color: var(--film); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+  .count { color: var(--muted); font-size: .92rem; }
+  .month-h {
+    margin: 30px 0 12px; font-size: 1.02rem; font-weight: 700; color: var(--accent);
+    text-transform: capitalize; border-bottom: 1px solid var(--border); padding-bottom: 6px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  }
+  .card.fav { border-color: var(--star); }
+  .card-top { display: flex; align-items: flex-start; gap: 10px; }
+  .date-badge {
+    flex: 0 0 auto; min-width: 64px; text-align: center; background: var(--accent-soft);
+    color: var(--accent); border-radius: 10px; padding: 6px 8px; font-weight: 700; line-height: 1.25;
+  }
+  .date-badge .d { font-size: 1.15rem; }
+  .date-badge .m { font-size: .72rem; text-transform: uppercase; letter-spacing: .5px; }
+  .title-row { flex: 1; }
+  .card h3 { margin: 0 0 2px; font-size: 1.02rem; }
+  .place { color: var(--muted); font-size: .85rem; }
+  .fav-btn {
+    border: none; background: none; font-size: 1.3rem; color: var(--muted);
+    cursor: pointer; padding: 2px 4px; line-height: 1;
+  }
+  .fav-btn[aria-pressed="true"] { color: var(--star); }
+  .tag {
+    display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .5px; padding: 2px 9px; border-radius: 999px; color: #fff;
+  }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag.tentative { background: var(--muted); }
+  .tag.pl { background: var(--film); }
+  .desc { font-size: .9rem; color: var(--text); margin: 0; }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .card-actions .btn { font-size: .84rem; padding: 7px 11px; text-decoration: none; }
+  a { color: var(--accent); }
+  .note {
+    background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--star);
+    border-radius: 12px; padding: 14px 16px; margin: 26px 0; font-size: .92rem;
+  }
+  .note h2 { margin: 0 0 8px; font-size: 1rem; }
+  .note ul { margin: 8px 0 0; padding-left: 20px; }
+  footer.site {
+    border-top: 1px solid var(--border); margin-top: 40px; padding: 22px 16px 34px;
+    color: var(--muted); font-size: .9rem; background: var(--card);
+  }
+  .foot-in { max-width: 1060px; margin: 0 auto; }
+  .author { margin-top: 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 560px) {
+    h1 { font-size: 1.3rem; }
+    .grid { grid-template-columns: 1fr; }
+    .card-actions .btn { flex: 1; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="head-in">
+    <div class="logo">Planer Wydarzeń <span class="y">2027</span></div>
+    <div class="spacer"></div>
+    <button id="favFilter" class="chip" aria-pressed="false" title="Pokaż tylko ulubione">★ Tylko ulubione</button>
+    <button id="themeBtn" class="icon-btn" aria-label="Przełącz tryb ciemny" title="Tryb ciemny / jasny">🌙</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>Najważniejsze wydarzenia w Polsce i na świecie</h1>
+  <p class="lead">Przegląd politycznych, gospodarczych, technologicznych, sportowych i kulturalnych wydarzeń od grudnia 2026 do grudnia 2027. Dodawaj wydarzenia do ulubionych (★), a następnie pobierz plik <strong>.ics</strong> i zaimportuj go do swojego kalendarza (Google Calendar, Outlook, Apple Kalendarz, Android, iOS). Każde wydarzenie ma odnośnik do oficjalnego źródła.</p>
+
+  <div class="controls">
+    <div class="search">
+      <label class="sr-only" for="q">Szukaj wydarzeń</label>
+      <input type="search" id="q" placeholder="Szukaj: np. „Cannes”, „Pyrkon”, „wybory”…" />
+    </div>
+    <div class="chips" id="catChips" role="group" aria-label="Filtr kategorii"></div>
+  </div>
+
+  <div class="toolbar">
+    <span class="count" id="count"></span>
+    <div class="spacer"></div>
+    <button id="dlFav" class="btn">📅 Pobierz ulubione (.ics)</button>
+    <button id="dlAll" class="btn btn-accent">📅 Pobierz wszystkie (.ics)</button>
+  </div>
+
+  <main id="list"></main>
+
+  <section class="note">
+    <h2>⚠️ Braki danych i zastrzeżenia</h2>
+    <p>Oto wprost, czego nie udało się potwierdzić w oficjalnych źródłach (stan na 8 grudnia 2026):</p>
+    <ul>
+      <li><strong>Wybory parlamentarne w Polsce</strong> – Państwowa Komisja Wyborcza nie ogłosiła jeszcze dokładnego dnia głosowania. Konstytucyjne okno wyborcze przypada jesienią 2027 (październik–listopad). Event oznaczono jako „termin do potwierdzenia”.</li>
+      <li><strong>Forum Ekonomiczne w Karpaczu 2027</strong> – organizator nie opublikował jeszcze dokładnych dat (wydarzenie odbywa się tradycyjnie we wrześniu). Event oznaczono jako „termin do potwierdzenia”.</li>
+      <li>Premiery kinowe <em>Avengers: Doomsday</em> i <em>Dune: Part Three</em> są według źródeł zapowiedziane na ten sam dzień (18.12.2026) – jedna z dat może ulec przesunięciu, śledź oficjalne strony dystrybutorów.</li>
+      <li>Daty lokalnych premier kinowych w Polsce mogą się różnić o 1–2 dni od dat światowych.</li>
+    </ul>
+    <p><strong>Metodyka:</strong> wszystkie daty pochodzą ze stron oficjalnych organizatorów lub oficjalnych komunikatów prasowych i zostały sprawdzone 8 grudnia 2026. Strona pełni funkcję wyłącznie informacyjną.</p>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="foot-in">
+    <div><strong>Planer Wydarzeń 2027</strong> – strona informacyjna. Dane zbierane i weryfikowane 8 grudnia 2026.</div>
+    <div class="author">Autor: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">Damian Kita</a> (https://linktr.ee/kitadamian)</div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ---------- Dane (zweryfikowane 08.12.2026) ---------- */
+const CATS = {
+  polityka:    { label: "Polityka",    color: "var(--polityka)" },
+  gospodarka:  { label: "Gospodarka",  color: "var(--gospodarka)" },
+  technologia: { label: "Technologia", color: "var(--technologia)" },
+  sport:       { label: "Sport",       color: "var(--sport)" },
+  kultura:     { label: "Kultura/Muzyka", color: "var(--kultura)" },
+  film:        { label: "Film/TV",     color: "var(--film)" }
+};
+
+const EVENTS = [
+  { id:"dune3", date:"2026-12-18", title:"„Dune: Part Three” – premiera kinowa", place:"Kina na świecie (Denis Villeneuve)", cat:"film",
+    desc:"Finał trylogii Villeneuve'a na podstawie „Mesjasza Diuny”. Premiera światowa w kinach 18 grudnia 2026 (premiera w Los Angeles: 2.12.2026).",
+    url:"https://en.wikipedia.org/wiki/Dune:_Part_Three", src:"Wikipedia (wg Warner Bros.)" },
+  { id:"doomsday", date:"2026-12-18", title:"Avengers: Doomsday – premiera kinowa", place:"Kina na świecie (Marvel Studios)", cat:"film",
+    desc:"Nowy film Marvela z Robertem Downeyem Jr. jako Doktorem Doomem. Oficjalna data: 18 grudnia 2026. Uwaga: ta sama data co „Dune: Part Three” – możliwa zmiana terminu.",
+    url:"https://www.marvel.com/movies/avengers-doomsday", src:"Marvel.com" },
+  { id:"ces", date:"2027-01-06", end:"2027-01-09", title:"CES 2027 – targi elektroniki i technologii", place:"Las Vegas, USA", cat:"technologia",
+    desc:"Największe na świecie targi elektroniki konsumenckiej. Dni wystawowe: 6–9 stycznia 2027 (dni medialne od 4 stycznia).",
+    url:"https://www.ces.tech/plan-your-visit/dates-and-hours/", src:"CES.tech" },
+  { id:"globes", date:"2027-01-10", title:"84. Złote Globy", place:"Beverly Hills, USA", cat:"film",
+    desc:"Gala wręczenia Złotych Globów; prowadzącą będzie Nikki Glaser. Oficjalnie potwierdzona data: 10 stycznia 2027.",
+    url:"https://goldenglobes.com/articles/nikki-glaser-to-host-jan-10-2027-golden-globes/", src:"Goldenglobes.com" },
+  { id:"davos", date:"2027-01-18", end:"2027-01-22", title:"Światowe Forum Ekonomiczne (Davos)", place:"Davos, Szwajcaria", cat:"gospodarka",
+    desc:"Coroczne spotkanie WEF – ok. 3 tys. liderów biznesu, rządów i organizacji międzynarodowych. 18–22 stycznia 2027.",
+    url:"https://www.davos.ch/en/experience/events/world-economic-forum-annual-meeting-2027", src:"Davos.ch" },
+  { id:"grammy", date:"2027-02-07", title:"69. ceremonia Grammy", place:"Los Angeles, USA", cat:"kultura",
+    desc:"Nagrody muzyczne Grammy – oficjalnie potwierdzony termin: niedziela, 7 lutego 2027 (transmisja ABC, Disney+, Hulu).",
+    url:"https://www.grammy.com/news/2027-grammys-show-air-date-nominations-announced/", src:"Grammy.com" },
+  { id:"mwc", date:"2027-03-01", end:"2027-03-04", title:"MWC27 Barcelona – Mobile World Congress", place:"Barcelona, Hiszpania", cat:"technologia",
+    desc:"Najważniejszy światowy kongres branży łączności i mobile, Fira Gran Via, 1–4 marca 2027.",
+    url:"https://www.mwcbarcelona.com/articles/gsma-mwc27-barcelona-countdown-begins-with-new-dedicated-technology-spaces-for-automotive-health-and-aviation", src:"MWC Barcelona (GSMA)" },
+  { id:"oscars", date:"2027-03-14", title:"99. ceremonia Oscarów", place:"Hollywood, USA", cat:"film",
+    desc:"Gala Akademii Filmowej w Dolby Theatre; transmisja na żywo o 20:00 EST. Oficjalnie ogłoszona data: 14 marca 2027.",
+    url:"https://press.oscars.org/news/academy-and-abc-announce-show-dates-99th-and-100th-oscarsr", src:"Press.Oscars.org" },
+  { id:"eec", date:"2027-04-19", end:"2027-04-21", title:"19. Europejski Kongres Gospodarczy", place:"Katowice, Polska", cat:"gospodarka", poland:true,
+    desc:"Jedno z największych wydarzeń gospodarczych Europy Środkowo-Wschodniej. 19–21 kwietnia 2027.",
+    url:"https://www.eecpoland.eu/2027/en/", src:"EECPoland.eu" },
+  { id:"zelda", date:"2027-04-30", title:"„The Legend of Zelda” – premiera filmu aktorskiego", place:"Kina na świecie (Nintendo / Sony)", cat:"film",
+    desc:"Adaptacja aktorska kultowej serii Nintendo. Oficjalnie zapowiedziana data: 30 kwietnia 2027.",
+    url:"https://www.nintendo.co.jp/corporate/release/en/2026/260908.html", src:"Nintendo.co.jp" },
+  { id:"cannes", date:"2027-05-11", end:"2027-05-22", title:"80. Festiwal Filmowy w Cannes", place:"Cannes, Francja", cat:"film",
+    desc:"Jubileuszowa, 80. edycja festiwalu. Potwierdzone terminy: 11–22 maja 2027.",
+    url:"https://www.festival-cannes.com/en/", src:"Festival-Cannes.com" },
+  { id:"eurovision", date:"2027-05-15", title:"Eurovision Song Contest 2027 – finał", place:"Arena Burgas, Burgas, Bułgaria", cat:"kultura",
+    desc:"Półfinały 11 i 13 maja, finał 15 maja 2027. Bułgaria organizuje konkurs po wygranej Dary z utworem „Bangaranga”.",
+    url:"https://www.eurovision.com/eurovision-song-contest/burgas-2027/", src:"Eurovision.com" },
+  { id:"targiksiazki", date:"2027-05-20", end:"2027-05-23", title:"Międzynarodowe Targi Książki w Warszawie", place:"Warszawa, Polska", cat:"kultura", poland:true,
+    desc:"Największe polskie targi książki (edycja 2026: ponad 108 tys. odwiedzających). Termin edycji 2027: 20–23 maja.",
+    url:"https://targiksiazkiwarszawa.pl/", src:"TargiKsiazkiWarszawa.pl" },
+  { id:"pyrkon", date:"2027-06-18", end:"2027-06-20", title:"Pyrkon – Festiwal Fantastyki (24. edycja)", place:"Międzynarodowe Targi Poznańskie, Polska", cat:"kultura", poland:true,
+    desc:"Jeden z największych festiwali fantastyki w Europie. Oficjalny termin: 18–20 czerwca 2027.",
+    url:"https://pyrkon.pl/czas-i-miejsce/", src:"Pyrkon.pl" },
+  { id:"wwc2027", date:"2027-06-24", end:"2027-07-25", title:"Mistrzostwa Świata Kobiet FIFA 2027", place:"Brazylia", cat:"sport",
+    desc:"10. edycja piłkarskich MŚ kobiet. Rada FIFA potwierdziła termin: 24 czerwca – 25 lipca 2027 (otwarcie 24.06, finał 25.07).",
+    url:"https://vod.fifa.com/media-releases/fifa-womens-world-cup-brazil-2027-dates-confirmed", src:"FIFA.com" },
+  { id:"opener", date:"2027-06-30", end:"2027-07-03", title:"Open'er Festival 2027", place:"Lotnisko Gdynia-Kosakowo, Polska", cat:"kultura", poland:true,
+    desc:"Największy polski festiwal muzyki rockowej i popowej. Termin: 30 czerwca – 3 lipca 2027.",
+    url:"https://opener.pl/", src:"Opener.pl / Gdynia.pl" },
+  { id:"tdf", date:"2027-07-02", end:"2027-07-25", title:"Tour de France 2027 – wielki start w Wielkiej Brytanii", place:"Edynburg → Paryż", cat:"sport",
+    desc:"114. edycja wyścigu, 2–25 lipca 2027; Grand Départ w Edynburgu (trasa brytyjska „Cardiff Express”).",
+    url:"https://www.letour.fr/en/news/2026/grand-depart-great-britain-2027-the-cardiff-express/1333023", src:"Letour.fr" },
+  { id:"off", date:"2027-08-06", end:"2027-08-08", title:"OFF Festival 2027", place:"Katowice, Polska", cat:"kultura", poland:true,
+    desc:"Alternatywny festiwal muzyczny; w pierwszym ogłoszeniu m.in. Interpol i Genesis Owusu. Termin: 6–8 sierpnia 2027.",
+    url:"https://off-festival.pl/en/welcome-to-paradise-interpol-thaiboi-digital-genesis-owusu-and-piss-to-play-at-the-2027-off-festival/", src:"OFF-Festival.pl" },
+  { id:"karpacz", date:"2027-09-01", end:"2027-09-30", tentative:true, title:"Forum Ekonomiczne w Karpaczu (edycja 2027)", place:"Karpacz, Polska", cat:"gospodarka", poland:true,
+    desc:"Jedno z największych spotkań polityki i biznesu w regionie Europy Środkowo-Wschodniej. Organizator nie ogłosił jeszcze dokładnych dat – wydarzenie tradycyjnie odbywa się na początku września. Termin orientacyjny.",
+    url:"https://www.forum-ekonomiczne.pl/en/events", src:"Forum-Ekonomiczne.pl" },
+  { id:"rugby", date:"2027-10-01", end:"2027-11-13", title:"Puchar Świata w rugby (mężczyzn) 2027", place:"Australia", cat:"sport",
+    desc:"11. edycja Rugby World Cup, po raz pierwszy z 24 drużynami. Termin: 1 października – 13 listopada 2027.",
+    url:"https://www.rugbyworldcup.com/2027/en/matches", src:"RugbyWorldCup.com" },
+  { id:"wybory", date:"2027-10-12", end:"2027-11-11", tentative:true, title:"Wybory parlamentarne w Polsce (Sejm i Senat)", place:"Cała Polska", cat:"polityka", poland:true,
+    desc:"Wybory do Sejmu i Senatu RP kończące 10. kadencję. PKW nie ogłosiła jeszcze dnia głosowania – konstytucyjne okno wyborcze przypada jesienią 2027 (październik–listopad). Termin do potwierdzenia.",
+    url:"https://wybory.gov.pl/", src:"PKW – wybory.gov.pl" },
+  { id:"cop32", date:"2027-11-08", end:"2027-11-19", title:"COP32 – szczyt klimatyczny ONZ", place:"Addis Abeba, Etiopia", cat:"polityka",
+    desc:"32. Konferencja Stron UNFCCC – pierwszy szczyt klimatyczny ONZ w Etiopii. Termin: 8–19 listopada 2027.",
+    url:"https://www.cop32addisababaethiopia.com/", src:"COP32 – strona szczytu" },
+  { id:"g20", date:"2027-11-27", end:"2027-11-28", title:"Szczyt G20 2027", place:"Manchester, Wielka Brytania", cat:"polityka",
+    desc:"22. szczyt liderów G20 pod prezydencją Wielkiej Brytanii. Oficjalnie potwierdzone daty: 27–28 listopada 2027.",
+    url:"https://www.manchester.gov.uk/news-stories/2026/manchester-to-host-world-leaders-at-the-2027-g20-summit", src:"Manchester.gov.uk" },
+  { id:"secretwars", date:"2027-12-17", title:"Avengers: Secret Wars – premiera kinowa", place:"Kina na świecie (Marvel Studios)", cat:"film",
+    desc:"Zwieńczenie „Sagi Multiwersum”, reż. bracia Russo. Zapowiedziana data: 17 grudnia 2027.",
+    url:"https://www.marvel.com/movies/avengers-secret-wars", src:"Marvel.com" }
+];
+
+/* ---------- Stan ---------- */
+const LS_FAV = "pw27_favs", LS_THEME = "pw27_theme", LS_CAT = "pw27_cat", LS_PL = "pw27_pl";
+let favs = new Set(JSON.parse(localStorage.getItem(LS_FAV) || "[]"));
+let activeCat = "all";
+let onlyPoland = localStorage.getItem(LS_PL) === "1";
+let onlyFav = false;
+let query = "";
+
+/* ---------- Motyw ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+  localStorage.setItem(LS_THEME, t);
+}
+applyTheme(localStorage.getItem(LS_THEME) || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+themeBtn.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+/* ---------- Filtry kategorii ---------- */
+const chipsBox = document.getElementById("catChips");
+function buildChips() {
+  const items = [["all", "Wszystkie"]].concat(Object.entries(CATS).map(([k, v]) => [k, v.label]));
+  chipsBox.innerHTML = "";
+  items.forEach(([k, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", String(k === activeCat));
+    b.addEventListener("click", () => { activeCat = k; buildChips(); render(); });
+    chipsBox.appendChild(b);
+  });
+  const pl = document.createElement("button");
+  pl.className = "chip polenie"; pl.type = "button"; pl.textContent = "🇵🇱 Tylko Polska";
+  pl.setAttribute("aria-pressed", String(onlyPoland));
+  pl.addEventListener("click", () => { onlyPoland = !onlyPoland; localStorage.setItem(LS_PL, onlyPoland ? "1" : "0"); buildChips(); render(); });
+  chipsBox.appendChild(pl);
+}
+
+/* ---------- Pomocnicze ---------- */
+const MONTHS = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
+const MONTHS_NOM = ["Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec","Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"];
+function d(s) { const [y, m, dd] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, dd)); }
+function fmtDate(e) {
+  const a = d(e.date), b = e.end ? d(e.end) : null;
+  const fa = a.getUTCDate() + " " + MONTHS[a.getUTCMonth()] + " " + a.getUTCFullYear();
+  if (!b) return fa;
+  if (a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear())
+    return a.getUTCDate() + "–" + b.getUTCDate() + " " + MONTHS[b.getUTCMonth()] + " " + b.getUTCFullYear();
+  return fa + " – " + b.getUTCDate() + " " + MONTHS[b.getUTCMonth()] + " " + b.getUTCFullYear();
+}
+function badge(e) { const a = d(e.date); return { d: a.getUTCDate(), m: MONTHS[a.getUTCMonth()].slice(0, 3) }; }
+function escapeICS(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function icsDate(s) { return s.replace(/-/g, ""); }
+
+/* ---------- ICS ---------- */
+function buildICS(list) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planer Wydarzen 2027//Damian Kita//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  list.forEach(e => {
+    const dtStart = icsDate(e.date);
+    const endDate = new Date(d(e.end || e.date).getTime() + 86400000);
+    const endV = endDate.toISOString().slice(0, 10).replace(/-/g, "");
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:" + e.id + "@planer-wydarzenia-2027");
+    lines.push("DTSTAMP:" + stamp);
+    lines.push("DTSTART;VALUE=DATE:" + dtStart);
+    lines.push("DTEND;VALUE=DATE:" + endV);
+    lines.push("SUMMARY:" + escapeICS(e.title));
+    lines.push("LOCATION:" + escapeICS(e.place));
+    lines.push("DESCRIPTION:" + escapeICS(e.desc + " | Źródło: " + e.url));
+    lines.push("URL:" + e.url);
+    lines.push("CATEGORIES:" + CATS[e.cat].label);
+    lines.push("TRANSP:TRANSPARENT");
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.map(l => l.length > 73 ? l.match(/.{1,73}/g).join("\r\n ") : l).join("\r\n") + "\r\n";
+}
+function downloadICS(list, filename) {
+  if (!list.length) { alert("Najpierw dodaj wydarzenia do ulubionych (★)."); return; }
+  const blob = new Blob([buildICS(list)], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- Render ---------- */
+const listEl = document.getElementById("list");
+const countEl = document.getElementById("count");
+const favFilterBtn = document.getElementById("favFilter");
+
+function filtered() {
+  return EVENTS.filter(e => {
+    if (onlyFav && !favs.has(e.id)) return false;
+    if (onlyPoland && !e.poland) return false;
+    if (activeCat !== "all" && e.cat !== activeCat) return false;
+    if (query) {
+      const hay = (e.title + " " + e.place + " " + e.desc + " " + CATS[e.cat].label).toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  }).sort((x, y) => x.date.localeCompare(y.date));
+}
+function render() {
+  const items = filtered();
+  countEl.textContent = "Wydarzeń: " + items.length + (onlyFav ? " (ulubione)" : "");
+  listEl.innerHTML = "";
+  let curMonth = "";
+  items.forEach(e => {
+    const a = d(e.date), mh = MONTHS_NOM[a.getUTCMonth()] + " " + a.getUTCFullYear();
+    if (mh !== curMonth) {
+      curMonth = mh;
+      const h = document.createElement("h2");
+      h.className = "month-h"; h.textContent = mh;
+      listEl.appendChild(h);
+      const g = document.createElement("div"); g.className = "grid"; g.dataset.month = mh;
+      listEl.appendChild(g);
+    }
+    const grid = listEl.querySelector('[data-month="' + curMonth + '"]');
+    const b = badge(e);
+    const card = document.createElement("article");
+    card.className = "card" + (favs.has(e.id) ? " fav" : "");
+    const isFav = favs.has(e.id);
+    card.innerHTML =
+      '<div class="card-top">' +
+        '<div class="date-badge"><div class="d">' + b.d + '</div><div class="m">' + b.m + '</div></div>' +
+        '<div class="title-row"><h3>' + e.title + '</h3><div class="place">📍 ' + e.place + '<br>🗓 ' + fmtDate(e) + '</div></div>' +
+        '<button class="fav-btn" aria-pressed="' + isFav + '" aria-label="Dodaj do ulubionych" title="Ulubione">★</button>' +
+      '</div>' +
+      '<div class="tags">' +
+        '<span class="tag" style="background:' + CATS[e.cat].color + '">' + CATS[e.cat].label + '</span>' +
+        (e.poland ? '<span class="tag pl">🇵🇱 Polska</span>' : '') +
+        (e.tentative ? '<span class="tag tentative">termin do potwierdzenia</span>' : '') +
+      '</div>' +
+      '<p class="desc">' + e.desc + '</p>' +
+      '<div class="card-actions">' +
+        '<a class="btn" href="' + e.url + '" target="_blank" rel="noopener">🔗 Źródło: ' + e.src + '</a>' +
+        '<button class="btn dl-one" type="button">📅 Do kalendarza (.ics)</button>' +
+      '</div>';
+    card.querySelector(".fav-btn").addEventListener("click", function () {
+      if (favs.has(e.id)) { favs.delete(e.id); this.setAttribute("aria-pressed", "false"); card.classList.remove("fav"); }
+      else { favs.add(e.id); this.setAttribute("aria-pressed", "true"); card.classList.add("fav"); }
+      localStorage.setItem(LS_FAV, JSON.stringify([...favs]));
+      if (onlyFav) render();
+      updateCounts();
+    });
+    card.querySelector(".dl-one").addEventListener("click", () => downloadICS([e], "wydarzenie-" + e.id + ".ics"));
+    grid.appendChild(card);
+  });
+  if (!items.length) {
+    listEl.innerHTML = '<p class="lead">Brak wydarzeń spełniających wybrane filtry.</p>';
+  }
+}
+function updateCounts() {
+  const btn = document.getElementById("dlFav");
+  btn.textContent = "📅 Pobierz ulubione (.ics)" + (favs.size ? " (" + favs.size + ")" : "");
+}
+favFilterBtn.addEventListener("click", () => {
+  onlyFav = !onlyFav;
+  favFilterBtn.setAttribute("aria-pressed", String(onlyFav));
+  render();
+});
+document.getElementById("q").addEventListener("input", function () { query = this.value.trim().toLowerCase(); render(); });
+document.getElementById("dlAll").addEventListener("click", () => downloadICS(filtered(), "planer-wydarzenia-2027.ics"));
+document.getElementById("dlFav").addEventListener("click", () => downloadICS(EVENTS.filter(e => favs.has(e.id)), "moje-ulubione-wydarzenia.ics"));
+
+buildChips();
+render();
+updateCounts();
+</script>
+</body>
+</html>
